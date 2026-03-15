@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Guía Cultural Inclusiva</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <script src="html5-qrcode.min.js"></script>
+</head>
+<body class="tema-claro texto-normal">
+
+    <div id="modal-login" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3>Acceso Administrativo</h3>
+            <input type="password" id="pass-input" placeholder="Contraseña">
+            <div class="modal-btns">
+                <button onclick="verificarPass()" class="btn-verde">Entrar</button>
+                <button onclick="cerrarLogin()" class="btn-eliminar">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-ajustes" class="modal-overlay" style="display:none;">
+        <div class="modal-box">
+            <h3>Configuración Visual</h3>
+            <p>Tema:</p>
+            <div class="grupo-botones">
+                <button onclick="cambiarTema('tema-claro')">Claro</button>
+                <button onclick="cambiarTema('tema-oscuro')">Oscuro</button>
+                <button onclick="cambiarTema('tema-contraste')">Contraste</button>
+                <button onclick="cambiarTema('tema-sepia')">Sepia</button>
+            </div>
+            <p>Texto:</p>
+            <div class="grupo-botones">
+                <button onclick="cambiarTamano('texto-normal')">Normal</button>
+                <button onclick="cambiarTamano('texto-grande')">Grande</button>
+            </div>
+            <button onclick="cerrarAjustes()" class="btn-eliminar" style="margin-top:20px;">Cerrar</button>
+        </div>
+    </div>
+
+    <button onclick="abrirAjustes()" class="btn-ajustes-flotante" aria-label="Ajustes">⚙️</button>
+    <button onclick="navegar('ayuda')" class="btn-ayuda-flotante" aria-label="Ayuda">?</button>
+
+    <main id="app">
+        <section id="pantalla-inicio" class="pantalla">
+            <div class="portada-full">
+                <img src="assets/fachada-museo.jpg" alt="Portada" onclick="trucoAdmin()" class="img-portada">
+                <h1 id="titulo-principal">Espacio Cultural Digital</h1>
+                <div class="menu-inicio-pro">
+                    <button onclick="navegar('info')" class="btn-principal">🏛️ Sobre el Museo</button>
+                    <button onclick="navegar('categorias')" class="btn-principal">Explorar Catálogo</button>
+                    <button onclick="navegar('rutas')" class="btn-secundario">Recorridos Temáticos</button>
+                    <button onclick="abrirEscaner()" class="btn-accion">📷 Escanear QR</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="pantalla-rutas" class="pantalla" style="display:none;"><header class="barra-nav"><button onclick="navegar('inicio')">←</button><h2>Recorridos</h2></header><div id="lista-rutas" class="grid-menu"></div></section>
+        <section id="pantalla-escaner" class="pantalla" style="display:none;"><header class="barra-nav"><button onclick="cerrarEscaner()">✖</button><h2>Escaneando...</h2></header><div id="reader"></div></section>
+        <section id="pantalla-categorias" class="pantalla" style="display:none;"><header class="barra-nav"><button onclick="navegar('inicio')">←</button><h2>Secciones</h2></header><div id="grid-categorias" class="grid-menu"></div></section>
+        <section id="pantalla-ayuda" class="pantalla" style="display:none;"><header class="barra-nav"><button onclick="navegar('inicio')">←</button><h2>Ayuda</h2></header><div id="ayuda-lista" class="ayuda-contenido"></div></section>
+        <section id="pantalla-info" class="pantalla" style="display:none;"><header class="barra-nav"><button onclick="navegar('inicio')">←</button><h2>Información</h2></header><div id="contenido-info-museo" class="ayuda-contenido"></div></section>
+
+        <section id="pantalla-visor" class="pantalla" style="display:none;">
+            <header class="barra-nav">
+                <button onclick="navegar('categorias')">✖</button>
+                <div id="indicador-pasos"></div>
+                <button onclick="leerTexto()" id="btn-voz" class="btn-voz">🔊 Voz</button>
+            </header>
+            <div id="contenedor-media-lupa" class="contenedor-lupa"></div>
+            <div id="contenido-obra-detallado" class="obra-info"></div>
+            <div class="controles-flotantes">
+                <button id="btn-anterior" onclick="cambiarObra(-1)">« Anterior</button>
+                <button id="btn-siguiente" onclick="cambiarObra(1)">Siguiente »</button>
+            </div>
+        </section>
+
+        <section id="pantalla-admin" class="pantalla" style="display:none;">
+            <header class="barra-nav"><button onclick="navegar('inicio')">← Salir</button><h2>Admin</h2></header>
+            <div class="admin-content">
+                <div class="danger-zone">
+                    <h3>☢️ Zona de Peligro</h3>
+                    <button onclick="resetDeFabrica()" class="btn-danger">RESTABLECER TODO</button>
+                </div>
+                <div class="card-admin">
+                    <h3>⚙️ General</h3>
+                    <input type="text" id="conf-nombre-app">
+                    <button onclick="actualizarNombreApp()" class="btn-secundario">Actualizar</button>
+                    <hr>
+                    <h3>🏢 Datos Museo</h3>
+                    <form onsubmit="guardarInfoInstitucional(event)">
+                        <input type="text" id="ins-dir" placeholder="Dirección">
+                        <input type="text" id="ins-tel" placeholder="Teléfono">
+                        <input type="text" id="ins-horario" placeholder="Horario">
+                        <input type="text" id="ins-wa" placeholder="WhatsApp">
+                        <input type="text" id="ins-maps" placeholder="Maps">
+                        <input type="text" id="ins-mail" placeholder="Mail">
+                        <input type="text" id="ins-mapa-url" placeholder="Nombre plano.jpg">
+                        <input type="text" id="ins-mapa-alt" placeholder="Alt plano">
+                        <button type="submit" class="btn-verde">Guardar Info</button>
+                    </form>
+                    <hr>
+                    <input type="password" id="nueva-pass" placeholder="Nueva Clave">
+                    <button onclick="cambiarPass()" class="btn-secundario">Cambiar Clave</button>
+                </div>
+                <hr>
+                <h3>📥 Nueva Ficha</h3>
+                <form id="form-obra" onsubmit="guardarNuevaObra(event)">
+                    <select id="sel-cat" onchange="toggleNuevaCat()"></select>
+                    <input type="text" id="ins-cat-nueva" placeholder="Nueva Categoría" style="display:none;">
+                    <input type="text" id="ins-titulo" placeholder="Título" required>
+                    <input type="text" id="ins-autor" placeholder="Autor">
+                    <input type="text" id="ins-anio" placeholder="Año">
+                    <input type="text" id="ins-material" placeholder="Material">
+                    <input type="text" id="ins-dimensiones" placeholder="Dimensiones">
+                    <input type="text" id="ins-ubicacion" placeholder="Ubicación">
+                    <select id="ins-tipo"><option value="imagen">Imagen</option><option value="video">Video</option><option value="audio">Audio</option></select>
+                    <input type="text" id="ins-url" placeholder="Archivo en /assets" required>
+                    <textarea id="ins-detalle" placeholder="Descripción" required></textarea>
+                    <textarea id="ins-claro" placeholder="Lenguaje Claro" required></textarea>
+                    <input type="text" id="ins-alt" placeholder="Alt (Voz)" required>
+                    <input type="text" id="ins-ruta" placeholder="Ruta sugerida">
+                    <button type="submit" class="btn-verde">Guardar Obra</button>
+                </form>
+                <hr>
+                <h3>🗑️ Gestión</h3>
+                <div id="lista-gestion-obras"></div>
+                <button onclick="exportarJSON()" class="btn-secundario">Exportar JSON</button>
+                <input type="file" onchange="importarJSON(this)">
+            </div>
+        </section>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
